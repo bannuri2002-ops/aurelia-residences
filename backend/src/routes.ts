@@ -50,6 +50,8 @@ export function createApp(send: Sender = sendBookingEmails) {
           return config.allowedOrigins.includes("*") || config.allowedOrigins.includes(origin.replace(/\/$/, ""));
         },
         methods: ["GET", "POST", "OPTIONS"],
+        allowedHeaders: ["Content-Type"],
+        maxAge: 600,
       }),
     )
     .onError(({ code, error, set }) => {
