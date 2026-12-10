@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 // Must be set before the app (and its config) is imported.
 process.env.SMTP_USER = "test@example.com";
 process.env.SMTP_PASS = "x";
-const { createApp } = await import("./app");
+const { createApp } = await import("./routes");
 
 const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 

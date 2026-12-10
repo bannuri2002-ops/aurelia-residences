@@ -1,4 +1,4 @@
-import { createApp } from "./app";
+import { createApp } from "./routes";
 import { config, smtpConfigured } from "./config";
 
 const app = createApp();

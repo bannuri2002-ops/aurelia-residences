@@ -32,7 +32,7 @@ Extras: a day / sunset / night lighting switch (sky, sun, lit windows, pool and 
 └───────────────────────────────┬────────────────────────────────────────────────────────┘
                                 │  POST /api/viewings  (JSON, CORS-restricted)
 ┌───────────────────────────────▼──────────── backend/ (Bun + Elysia) ───────────────────┐
-│  src/app.ts       routes, schema validation (Elysia `t`), honeypot, rate limit, errors │
+│  src/routes.ts    routes, schema validation (Elysia `t`), honeypot, rate limit, errors │
 │  src/mailer.ts    Nodemailer SMTP transport (Gmail app password)                       │
 │  src/templates.ts HTML + plain-text emails for the sales team and the visitor          │
 │  src/app.test.ts  bun test: happy path, validation, past dates, honeypot, 429, 502     │
