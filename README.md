@@ -2,8 +2,8 @@
 
 A launch website for **Aurelia Residences**, a fictional pair of 20-storey residential towers on a riverfront. Visitors can orbit the towers in 3D, pick a floor, see which apartments are available, open a detailed floor plan, look around rooms in a 360° tour, and book a viewing. The booking sends a real email through a Bun + Elysia backend over SMTP.
 
-- **Live site:** _add your Vercel URL here_
-- **API:** _add your API URL here_ (`/health` shows status)
+- **Live site:** https://aurelia-residences-sandy.vercel.app
+- **API (Bun + Elysia):** https://aurelia-api-green.vercel.app/health
 
 | Step | What the visitor does |
 | --- | --- |
