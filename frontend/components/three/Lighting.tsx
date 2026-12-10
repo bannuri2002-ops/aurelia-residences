@@ -7,7 +7,7 @@ export const LIGHT_PRESETS: Record<
   { sun: [number, number, number]; sunColor: string; sunIntensity: number; ambient: number; hemiSky: string; hemiGround: string; fog: string; env: number }
 > = {
   day: { sun: [30, 45, 25], sunColor: "#fff6e8", sunIntensity: 2.6, ambient: 0.45, hemiSky: "#cfe3ff", hemiGround: "#6b6352", fog: "#c9dbea", env: 1 },
-  sunset: { sun: [45, 7, -18], sunColor: "#ffb070", sunIntensity: 2.1, ambient: 0.3, hemiSky: "#ffc9a0", hemiGround: "#3e3140", fog: "#e7b392", env: 0.8 },
+  sunset: { sun: [45, 3.2, -18], sunColor: "#ffb070", sunIntensity: 2.1, ambient: 0.3, hemiSky: "#ffc9a0", hemiGround: "#3e3140", fog: "#e7b392", env: 0.8 },
   night: { sun: [-25, 30, -20], sunColor: "#8ea6ff", sunIntensity: 0.35, ambient: 0.12, hemiSky: "#22304f", hemiGround: "#0b0d12", fog: "#0a0e18", env: 0.25 },
 };
 
@@ -27,7 +27,7 @@ export function Lighting({ shadowSize = 14, fogNear = 30, fogFar = 110 }: { shad
         <Sky
           distance={4500}
           sunPosition={p.sun}
-          turbidity={mode === "sunset" ? 9 : 4}
+          turbidity={mode === "sunset" ? 10 : 4}
           rayleigh={mode === "sunset" ? 3.2 : 1.2}
           mieCoefficient={0.006}
           mieDirectionalG={0.85}

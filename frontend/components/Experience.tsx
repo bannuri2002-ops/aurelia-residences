@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { useStore } from "@/lib/store";
 import { SceneRoot, sceneOf } from "./three/SceneRoot";
 import { TopBar, LightSwitch, Steps, Loader, SceneFade, AboutPanel } from "./ui/Chrome";
-import { Hero, FloorPicker, FloorPanel, TourUI } from "./ui/StepPanels";
+import { Hero, FloorPicker, FloorPanel, TourUI, TowerLabels } from "./ui/StepPanels";
 import { PlanView } from "./ui/PlanView";
 import { BookingModal } from "./ui/BookingModal";
 
@@ -46,6 +46,7 @@ export default function Experience() {
 
       {step === "building" && (
         <>
+          <TowerLabels />
           <Hero />
           <FloorPicker />
         </>

@@ -19,6 +19,9 @@ export const sceneOf = (step: Step) => (step === "building" ? "building" : step 
 /** Smooth camera moves between the steps. Any user drag cancels the move so it never fights the visitor. */
 function CameraRig() {
   const { camera } = useThree();
+  const aspect = useThree((s) => s.size.width / s.size.height);
+  // On tall (phone) screens move the camera back so the whole model still fits.
+  const fit = THREE.MathUtils.clamp(1.3 / aspect, 1, 2.6);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const step = useStore((s) => s.step);
   const level = useStore((s) => s.level);
@@ -60,27 +63,31 @@ function CameraRig() {
         if (entering) jump(target.clone().add(new THREE.Vector3(14, 6, 18)), target);
         const offset = cam.position.clone().sub(controls.target);
         // Pull in to a comfortable distance and keep the visitor's viewing angle.
-        offset.setLength(THREE.MathUtils.clamp(offset.length(), 11, 17));
+        offset.setLength(THREE.MathUtils.clamp(offset.length(), 11 * fit, 17 * fit));
         offset.y = Math.max(offset.y, 1.5);
         goal.current = { pos: target.clone().add(offset), target, speed: 3 };
       } else {
         if (entering) jump(new THREE.Vector3(26, 16, 34), BUILDING_HOME.target);
-        goal.current = { pos: BUILDING_HOME.pos.clone(), target: BUILDING_HOME.target.clone(), speed: 1.6 };
+        const pos = BUILDING_HOME.target.clone().add(BUILDING_HOME.pos.clone().sub(BUILDING_HOME.target).multiplyScalar(fit));
+        goal.current = { pos, target: BUILDING_HOME.target.clone(), speed: 1.6 };
       }
     } else if (scene === "floor") {
       if (step === "apartment" && unit) {
         const c = unitCenter(unit);
         const target = new THREE.Vector3(c.x, 0, c.z);
-        goal.current = { pos: new THREE.Vector3(c.x * 0.7, 3.6, c.z + 3.2), target, speed: 3 };
+        goal.current = { pos: new THREE.Vector3(c.x * 0.7, 3.6 * fit, c.z + 3.2 * fit), target, speed: 3 };
       } else {
-        if (entering) jump(new THREE.Vector3(0, 16, 9), new THREE.Vector3(0, 0, 0));
-        goal.current = { pos: new THREE.Vector3(0, 6.8, 6.6), target: new THREE.Vector3(0, -0.3, 0.4), speed: 2.4 };
+        // Shift the plate right on desktop so the side panel doesn't cover it.
+        const sx = aspect > 1.2 ? -1.4 : 0;
+        if (entering) jump(new THREE.Vector3(sx, 18 * fit, 11 * fit), new THREE.Vector3(sx, 0, 0));
+        goal.current = { pos: new THREE.Vector3(sx, 8.6 * fit, 8.4 * fit + (fit > 1 ? 2 : 0)), target: new THREE.Vector3(sx, -0.4, fit > 1 ? 2.2 : 0.6), speed: 2.4 };
       }
     } else {
       // Tour: stand in the middle of the room at eye height and orbit a point just in front of the eye.
       jump(new THREE.Vector3(0, 1.6, 0.01), new THREE.Vector3(0, 1.6, 0));
       goal.current = null;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, level, tower, unit, tourRoom, controls, camera]);
 
   useFrame((_, dt) => {
@@ -110,7 +117,7 @@ function Controls() {
     return <OrbitControls key="tour" ref={ref} {...common} enableZoom={false} rotateSpeed={-0.35} minPolarAngle={0.55} maxPolarAngle={2.3} />;
   }
   if (scene === "floor") {
-    return <OrbitControls key="floor" ref={ref} {...common} minDistance={3} maxDistance={14} maxPolarAngle={1.25} />;
+    return <OrbitControls key="floor" ref={ref} {...common} minDistance={3} maxDistance={30} maxPolarAngle={1.25} />;
   }
   return (
     <OrbitControls
@@ -118,7 +125,7 @@ function Controls() {
       ref={ref}
       {...common}
       minDistance={6}
-      maxDistance={36}
+      maxDistance={60}
       maxPolarAngle={1.47}
       autoRotate={!level && idle}
       autoRotateSpeed={0.35}

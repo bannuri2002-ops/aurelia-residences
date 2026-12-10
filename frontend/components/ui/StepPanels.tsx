@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { LEVELS, PROJECT, TOWERS, availableOn, formatPrice, levelName, unitsFor } from "@/lib/project";
 import { useStore } from "@/lib/store";
 import { ROOMS } from "@/components/three/TourScene";
+import { towerLabelEls } from "@/components/three/Building";
 
 /** Step 1: hero copy over the 3D towers. */
 export function Hero() {
@@ -157,7 +158,6 @@ export function TourUI() {
   const setRoom = useStore((s) => s.setTourRoom);
   const goTo = useStore((s) => s.goTo);
   const unit = useStore((s) => s.unit);
-  const openBooking = useStore((s) => s.openBooking);
   return (
     <>
       <div className="tour-top">
@@ -169,12 +169,36 @@ export function TourUI() {
             </button>
           ))}
         </div>
-        <button className="btn btn-gold sm" onClick={() => openBooking(unit)}>Book a viewing</button>
+        <span className="tour-spacer" />
       </div>
       <div className="tour-hint" aria-hidden="true">
         <span>⟲</span> Drag to look around
       </div>
       {unit && <div className="tour-caption">Show apartment · finishes as in {unit.type.label} {unit.id}</div>}
     </>
+  );
+}
+
+/** Clickable tower names that follow the 3D towers (positioned by TowerLabelTracker). */
+export function TowerLabels() {
+  const tower = useStore((s) => s.tower);
+  const level = useStore((s) => s.level);
+  const setTower = useStore((s) => s.setTower);
+  const select = useStore((s) => s.selectLevel);
+  return (
+    <div className="tower-labels" aria-hidden="false">
+      {TOWERS.map((t) => (
+        <button
+          key={t}
+          ref={(el) => {
+            towerLabelEls[t] = el;
+          }}
+          className={`tower-tag ${tower === t ? "active" : ""}`}
+          onClick={() => (level ? select(t, level) : setTower(t))}
+        >
+          Tower {t}
+        </button>
+      ))}
+    </div>
   );
 }

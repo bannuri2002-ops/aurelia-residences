@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Html } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -148,8 +149,6 @@ function Tower({ id }: { id: TowerId }) {
   const { x, z, rot } = TOWER_POS[id];
   const height = LEVELS * FH;
   const night = useStore((s) => s.light === "night");
-  const setTower = useStore((s) => s.setTower);
-  const activeTower = useStore((s) => s.tower);
   const top = PODIUM + height;
 
   return (
@@ -181,11 +180,6 @@ function Tower({ id }: { id: TowerId }) {
           )),
         )}
       </group>
-      <Html position={[0, top + 1.1, 0]} center distanceFactor={16} zIndexRange={[10, 0]}>
-        <button className={`tower-tag ${activeTower === id ? "active" : ""}`} onClick={() => setTower(id)}>
-          Tower {id}
-        </button>
-      </Html>
     </group>
   );
 }
@@ -358,6 +352,27 @@ export function Site() {
   );
 }
 
+/**
+ * Tower name labels are plain DOM buttons (rendered outside the canvas) that we move every frame.
+ * This keeps them clickable and avoids mounting extra React roots inside the 3D scene.
+ */
+export const towerLabelEls: Partial<Record<TowerId, HTMLElement | null>> = {};
+const tmp = new THREE.Vector3();
+function TowerLabelTracker() {
+  useFrame(({ camera, size }) => {
+    (Object.keys(TOWER_POS) as TowerId[]).forEach((id) => {
+      const el = towerLabelEls[id];
+      if (!el) return;
+      const t = TOWER_POS[id];
+      tmp.set(t.x, PODIUM + LEVELS * FH + 1.1, t.z).project(camera);
+      const visible = tmp.z < 1;
+      el.style.opacity = visible ? "1" : "0";
+      el.style.transform = `translate(-50%, -50%) translate(${((tmp.x + 1) / 2) * size.width}px, ${((1 - tmp.y) / 2) * size.height}px)`;
+    });
+  });
+  return null;
+}
+
 export function Building() {
   // Clear hover state when leaving this scene so tooltips never get stuck.
   useEffect(() => () => useStore.getState().setHoverLevel(null), []);
@@ -366,6 +381,7 @@ export function Building() {
       <Site />
       <Tower id="A" />
       <Tower id="B" />
+      <TowerLabelTracker />
     </group>
   );
 }

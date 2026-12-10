@@ -106,6 +106,18 @@ function GlassWall({ length, h, p, rotY = 0 }: { length: number; h: number; p: V
   );
 }
 
+/** Soft fill from the ceiling downlights so interiors read well in every lighting mode. */
+function RoomLight({ h }: { h: number }) {
+  const mode = useStore((s) => s.light);
+  const k = mode === "night" ? 1 : mode === "sunset" ? 0.6 : 0.35;
+  return (
+    <>
+      <pointLight position={[0, h - 0.3, 0]} intensity={9 * k} distance={9} decay={1.6} color="#ffe2b8" />
+      <pointLight position={[0, 0.6, 0]} intensity={2.5 * k} distance={6} decay={1.6} color="#fff0dc" />
+    </>
+  );
+}
+
 function Shell({ w, d, h, glass, floor, children }: { w: number; d: number; h: number; glass: ("north" | "west" | "east")[]; floor: THREE.Material; children: ReactNode }) {
   const wall = "#efeae1";
   return (
@@ -113,7 +125,8 @@ function Shell({ w, d, h, glass, floor, children }: { w: number; d: number; h: n
       <mesh rotation-x={-Math.PI / 2} receiveShadow material={floor} raycast={noRaycast}>
         <planeGeometry args={[w, d]} />
       </mesh>
-      <Box p={[0, h + 0.05, 0]} s={[w + 0.2, 0.1, d + 0.2]} c="#f7f5f0" shadow={false} />
+      <Box p={[0, h + 0.05, 0]} s={[w + 0.2, 0.1, d + 0.2]} c="#f7f5f0" e="#fff6e6" ei={0.12} shadow={false} />
+      <RoomLight h={h} />
       {/* recessed ceiling lights */}
       {[-1, 0, 1].flatMap((i) =>
         [-1, 1].map((j) => (
@@ -351,18 +364,18 @@ function Terrace({ night }: { night: boolean }) {
         </group>
       ))}
       {/* outdoor dining + pergola */}
-      <Box p={[2.6, 0.74, -0.2]} s={[1.8, 0.05, 0.9]} c="#7a5a3e" />
-      <Box p={[2.6, 0.36, -0.2]} s={[0.1, 0.72, 0.1]} c="#2b2622" />
+      <Box p={[3.4, 0.74, -0.2]} s={[1.8, 0.05, 0.9]} c="#7a5a3e" />
+      <Box p={[3.4, 0.36, -0.2]} s={[0.1, 0.72, 0.1]} c="#2b2622" />
       {[-0.5, 0.5].map((x) => (
         <group key={x}>
-          <Chair p={[2.6 + x, 0, -0.85]} c="#e1d8c8" />
-          <Chair p={[2.6 + x, 0, 0.45]} rotY={Math.PI} c="#e1d8c8" />
+          <Chair p={[3.4 + x, 0, -0.85]} c="#e1d8c8" />
+          <Chair p={[3.4 + x, 0, 0.45]} rotY={Math.PI} c="#e1d8c8" />
         </group>
       ))}
       {Array.from({ length: 9 }, (_, i) => (
-        <Box key={i} p={[1.3 + i * 0.32, 2.6, -0.2]} s={[0.06, 0.12, 2.4]} c="#9a7d52" />
+        <Box key={i} p={[2.1 + i * 0.32, 2.6, -0.2]} s={[0.06, 0.12, 2.4]} c="#9a7d52" />
       ))}
-      {[[1.2, -1.3], [4, -1.3], [1.2, 0.9], [4, 0.9]].map(([x, z], i) => (
+      {[[2.0, -1.3], [4.7, -1.3], [2.0, 0.9], [4.7, 0.9]].map(([x, z], i) => (
         <Box key={i} p={[x, 1.3, z]} s={[0.08, 2.6, 0.08]} c="#2c2f33" metal={0.6} />
       ))}
       {[-4.5, 4.5].map((x) => (
@@ -372,8 +385,8 @@ function Terrace({ night }: { night: boolean }) {
         </group>
       ))}
       <Feature p={[0, 1.4, -D / 2]}>38 m² terrace, unobstructed river view</Feature>
-      <Feature p={[2.6, 2.9, -0.2]}>Bronze pergola with lighting</Feature>
-      {night && <pointLight position={[2.6, 2.4, -0.2]} intensity={4} distance={5} color="#ffcf8a" />}
+      <Feature p={[3.4, 2.9, -0.2]}>Bronze pergola with lighting</Feature>
+      {night && <pointLight position={[3.4, 2.4, -0.2]} intensity={4} distance={5} color="#ffcf8a" />}
     </group>
   );
 }

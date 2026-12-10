@@ -141,7 +141,7 @@ export function AboutPanel() {
         </p>
         <div className="facts">
           <div><b>2</b><span>Towers</span></div>
-          <div><b>196</b><span>Residences</span></div>
+          <div><b>194</b><span>Residences</span></div>
           <div><b>20</b><span>Levels each</span></div>
           <div><b>{PROJECT.completion}</b><span>Completion</span></div>
         </div>
